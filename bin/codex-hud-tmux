@@ -2,10 +2,43 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CODEX_ARGS=()
+
+load_hud_config() {
+  local file="$1"
+  [[ -f "$file" ]] || return 0
+  awk '
+    /^\[codex_hud\]/ { in_section=1; next }
+    /^\[/ { in_section=0 }
+    in_section && /^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=/ {
+      key=$1
+      sub(/[[:space:]]*=.*/, "", key)
+      value=$0
+      sub(/^[^=]*=[[:space:]]*/, "", value)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      gsub(/^"|"$/, "", value)
+      gsub(/^'\''|'\''$/, "", value)
+      print key "=" value
+    }
+  ' "$file" | while IFS='=' read -r key value; do
+    case "$key" in
+      layout) export CODEX_HUD_LAYOUT="${CODEX_HUD_LAYOUT:-$value}" ;;
+      height) export CODEX_HUD_HEIGHT="${CODEX_HUD_HEIGHT:-$value}" ;;
+      width) export CODEX_HUD_WIDTH="${CODEX_HUD_WIDTH:-$value}" ;;
+      session) export CODEX_HUD_SESSION="${CODEX_HUD_SESSION:-$value}" ;;
+      codex_cmd) export CODEX_HUD_CODEX_CMD="${CODEX_HUD_CODEX_CMD:-$value}" ;;
+      model_label) export CODEX_HUD_MODEL_LABEL="${CODEX_HUD_MODEL_LABEL:-$value}" ;;
+      interval_ms) export CODEX_HUD_INTERVAL_MS="${CODEX_HUD_INTERVAL_MS:-$value}" ;;
+    esac
+  done
+}
+
+load_hud_config "$HOME/.codex/config.toml"
+load_hud_config "$PWD/.codex/config.toml"
+
 SESSION_NAME="${CODEX_HUD_SESSION:-codex-hud}"
 CODEX_CMD="${CODEX_HUD_CODEX_CMD:-codex}"
 HUD_CMD="node \"$ROOT_DIR/bin/codex-hud.js\" --tmux"
-CODEX_ARGS=()
 
 for arg in "$@"; do
   case "$arg" in
@@ -29,6 +62,7 @@ Environment:
   CODEX_HUD_CODEX_CMD   Command used to start Codex. Default: codex
   CODEX_HUD_SESSION     tmux session name. Default: codex-hud
   CODEX_HUD_HEIGHT      Expanded HUD pane height. Default: 8
+  CODEX_HUD_LAYOUT      compact or expanded. Can also be set in [codex_hud].
 EOF
       exit 0
       ;;

@@ -44,3 +44,15 @@ Preview only:
 - Expanded mode opens a small read-only tmux pane below Codex.
 - `CODEX_HUD_CODEX_CMD` can override the command used to launch Codex.
 - `CODEX_HUD_HEIGHT` controls the expanded pane height.
+- HUD defaults can be stored in `~/.codex/config.toml` or project `.codex/config.toml`:
+
+```toml
+[codex_hud]
+layout = "expanded"
+height = "8"
+session = "codex-hud"
+codex_cmd = "codex"
+interval_ms = "2000"
+```
+
+Environment variables override TOML values. Codex itself does not auto-run plugin UI scripts from `config.toml`; the shell launcher still starts the HUD.

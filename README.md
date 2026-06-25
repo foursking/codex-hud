@@ -93,6 +93,23 @@ CODEX_HUD_WIDTH=100 node bin/codex-hud.js --plain
 NO_COLOR=1 node bin/codex-hud.js --preview
 ```
 
+You can also put HUD defaults in Codex config:
+
+```toml
+[codex_hud]
+layout = "expanded"
+height = "8"
+session = "codex-hud"
+codex_cmd = "codex"
+interval_ms = "2000"
+# Optional override. Leave unset to read the model from Codex session logs.
+# model_label = "gpt-5.5 default"
+```
+
+`~/.codex/config.toml` applies globally. A project-local `.codex/config.toml` can override it. Environment variables still win.
+
+This config controls the HUD launcher. Codex itself does not currently auto-run plugin UI scripts from `config.toml`, so `codex` is still routed through the shell wrapper installed by `scripts/install-bin.sh` / the `codex()` shell function.
+
 ## Supported HUD Fields
 
 - Model badge, project name, git branch, and dirty marker.
