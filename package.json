@@ -1,0 +1,19 @@
+{
+  "name": "codex-cli-hud",
+  "version": "0.1.0",
+  "description": "A lightweight tmux statusline HUD for Codex CLI.",
+  "type": "module",
+  "bin": {
+    "codex-hud": "bin/codex-hud",
+    "codex-hud-render": "bin/codex-hud.js"
+  },
+  "scripts": {
+    "hud": "node bin/codex-hud.js",
+    "preview": "node bin/codex-hud.js --preview",
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

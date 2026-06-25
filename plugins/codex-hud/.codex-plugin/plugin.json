@@ -1,0 +1,22 @@
+{
+  "name": "codex-hud",
+  "version": "0.1.0",
+  "description": "A Claude HUD-style terminal dashboard for Codex CLI.",
+  "author": {
+    "name": "Local developer"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex HUD",
+    "shortDescription": "Run a terminal HUD beside Codex CLI.",
+    "longDescription": "Codex HUD provides a local tmux-based terminal dashboard for Codex CLI, with compact and expanded layouts showing model, project, git state, context, usage, tool activity, and session metadata.",
+    "developerName": "Local developer",
+    "category": "Productivity",
+    "capabilities": ["Terminal", "Local"],
+    "defaultPrompt": [
+      "Start Codex HUD in expanded mode.",
+      "Preview my Codex HUD status.",
+      "Help me configure Codex HUD."
+    ]
+  }
+}

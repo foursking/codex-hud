@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SESSION_NAME="${CODEX_HUD_SESSION:-codex-hud}"
+CODEX_CMD="${CODEX_HUD_CODEX_CMD:-codex}"
+HUD_CMD="node \"$ROOT_DIR/bin/codex-hud.js\" --tmux"
+CODEX_ARGS=()
+
+for arg in "$@"; do
+  case "$arg" in
+    --expanded)
+      export CODEX_HUD_LAYOUT=expanded
+      ;;
+    --compact)
+      export CODEX_HUD_LAYOUT=compact
+      ;;
+    --help|-h)
+      cat <<'EOF'
+Usage: codex-hud [--expanded|--compact]
+
+Starts Codex CLI inside tmux with Codex HUD enabled.
+
+Options:
+  --expanded   Show a Claude HUD-style pane below Codex.
+  --compact    Show a compact tmux statusline HUD.
+
+Environment:
+  CODEX_HUD_CODEX_CMD   Command used to start Codex. Default: codex
+  CODEX_HUD_SESSION     tmux session name. Default: codex-hud
+  CODEX_HUD_HEIGHT      Expanded HUD pane height. Default: 8
+EOF
+      exit 0
+      ;;
+    *)
+      CODEX_ARGS+=("$arg")
+      ;;
+  esac
+done
+
+CODEX_RUN="$CODEX_CMD"
+for arg in "${CODEX_ARGS[@]}"; do
+  printf -v quoted "%q" "$arg"
+  CODEX_RUN+=" $quoted"
+done
+
+if ! command -v tmux >/dev/null 2>&1; then
+  echo "tmux is required. Install tmux first, then rerun codex-hud-tmux." >&2
+  exit 1
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js is required. Install Node 18+ first, then rerun codex-hud-tmux." >&2
+  exit 1
+fi
+
+if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
+  exec tmux attach -t "$SESSION_NAME"
+fi
+
+tmux new-session -d -s "$SESSION_NAME" -n codex -c "$PWD" "$CODEX_RUN"
+
+if [[ "${CODEX_HUD_LAYOUT:-compact}" == "expanded" ]]; then
+  tmux split-window -t "$SESSION_NAME":codex -v -l "${CODEX_HUD_HEIGHT:-8}" -c "$PWD" "node \"$ROOT_DIR/bin/codex-hud-watch.js\""
+  tmux select-pane -t "$SESSION_NAME":codex.0
+  tmux set-option -t "$SESSION_NAME" status off
+else
+  tmux set-option -t "$SESSION_NAME" status on
+  tmux set-option -t "$SESSION_NAME" status-interval 2
+  tmux set-option -t "$SESSION_NAME" status-style "bg=colour235,fg=colour250"
+  tmux set-option -t "$SESSION_NAME" status-left-length 0
+  tmux set-option -t "$SESSION_NAME" status-left ""
+  tmux set-option -t "$SESSION_NAME" status-right-length 180
+  tmux set-option -t "$SESSION_NAME" status-right "#($HUD_CMD)"
+fi
+
+tmux set-option -t "$SESSION_NAME" pane-border-style "fg=colour238"
+tmux set-option -t "$SESSION_NAME" pane-active-border-style "fg=cyan"
+
+exec tmux attach -t "$SESSION_NAME"
